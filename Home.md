@@ -59,3 +59,51 @@ Para presentar los datos ejecutamos la siguiente linea
 
 ### Desde Scala establezca la conexión a la base datos
 
+Para establecer una conexión es Scala vamos a ocupar la librería de JDBC con la que importamos Connection, DriverManager, ResultSet, con el fin de establecer la conexión entre la base de datos y Scala.
+
+```Scala
+package Conexion
+
+import java.sql.{Connection, DriverManager, ResultSet}
+
+object Main extends App {
+  val url = "jdbc:mysql://localhost:3306/BasePrueba"
+  val username = "root"
+  val password = "UTPL"
+
+  var connection: Connection = null
+
+  try {
+    connection = DriverManager.getConnection(url, username, password)
+    println("Conexión a la base de datos:")
+
+    val statement = connection.createStatement()
+    val resultSet: ResultSet = statement.executeQuery("SELECT * FROM Tabla1")
+
+    while (resultSet.next()) {
+      val id = resultSet.getInt("id")
+      val nombre = resultSet.getString("nombre")
+      val email = resultSet.getString("email")
+      println(s"ID: $id, Nombre: $nombre, Email: $email")
+    }
+
+  } catch {
+    case e: Exception => e.printStackTrace()
+  } finally {
+    if (connection != null) {
+      connection.close()
+      println("Conexión completada.")
+    }
+  }
+}
+
+```
+
+Mediante este código nos muestra la conexión y en pantalla nos va a presentar:
+
+![image](https://github.com/user-attachments/assets/cbd1e9fc-6293-4b29-9e5c-1ed02f3cb9a1)
+
+## Referencias Bibliográficas
+- Comparison with Alternatives | Slick. (s. f.). https://scala-slick.org/docs/compare-alternatives
+- doobie. (s. f.). https://typelevel.org/doobie/index.html
+- Latam, A. (2021, 16 noviembre). Conociendo JDBC. Alura. https://www.aluracursos.com/blog/conociendo-el-jdbc#:~:text=El%20JDBC%20es%20un%20API,sql%20%2C%20incluidos%20en%20el%20JavaSE.
